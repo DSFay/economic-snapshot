@@ -23,14 +23,27 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Pinned to the environment renv.lock was verified against (R 4.3.1). On a
+    # newer OS/R the public RSPM binaries stop matching and packages compile
+    # from source, which fails for the font libraries. ubuntu-22.04 (jammy) +
+    # R 4.3.1 keeps installs as prebuilt binaries.
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
 
       - name: Set up R
         uses: r-lib/actions/setup-r@v2
         with:
+          r-version: '4.3.1'      # match renv.lock so RSPM serves binaries
           use-public-rspm: true   # install package binaries, don't compile
+
+      # Safety net: if any package still compiles from source, the graphics
+      # stack (systemfonts/ragg/textshaping) needs these headers present.
+      - name: Install system libraries for R graphics packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev libfreetype6-dev \
+            libharfbuzz-dev libfribidi-dev libpng-dev libtiff5-dev libjpeg-dev
 
       - name: Restore R packages from renv.lock
         uses: r-lib/actions/setup-renv@v2
