@@ -41,8 +41,16 @@ if (status_code(response) == 200) {
   tryCatch({
     # Parse response JSON
     json_data <- content(response, as = "text", encoding = "UTF-8")
-    json_list <- fromJSON(json_data)
-    measles_df <- bind_rows(json_list) %>%
+    payload <- fromJSON(json_data)
+    # CDC wraps the weekly records in a "data" element next to lastUpdated;
+    # also accept a bare array of records.
+    records <- if (is.data.frame(payload)) payload else payload$data
+    if (!is.data.frame(records) || nrow(records) == 0 ||
+        !all(c("week_start", "week_end", "cases") %in% names(records))) {
+      stop("Unexpected CDC JSON layout. Top-level names: ",
+           paste(names(payload), collapse = ", "))
+    }
+    measles_df <- records %>%
       mutate(
         week_start = as.Date(week_start),
         week_end = as.Date(week_end),
@@ -71,10 +79,13 @@ if (status_code(response) == 200) {
   }, error = function(e) {
     # Log any parsing or saving errors
     log_message(paste("❌ Error during JSON parsing or saving CSV:", e$message), LOG_FILE)
+    # Re-raise so run_all.R counts this as a failure instead of a success
+    stop(e)
   })
 } else {
   # Log HTTP failure
   log_message(paste("❌ HTTP request failed. Status code:", status_code(response)), LOG_FILE)
+  stop("CDC measles request failed. Status code: ", status_code(response))
 }
     
 
