@@ -3,9 +3,20 @@
 ```{r}
 outbreak_labels <- data.frame(
   week_start = as.Date(c("2025-03-30", "2026-01-11")),
-  label = c("2025 TX/NM Outbreak", "2026 TX Outbreak")
+  label = c("2025 TX/NM Outbreak", "2026 SC Outbreak")
 ) |>
   left_join(measles_dat |> select(week_start, cases), by = "week_start")
+
+# Current surge: label the highest week since July 2026. Drawn as a plotly
+# annotation anchored on its right side so it cannot run off the chart edge.
+surge_peak <- measles_dat |>
+  filter(week_start >= as.Date("2026-07-01")) |>
+  slice_max(cases, n = 1, with_ties = FALSE)
+surge_label <- lapply(seq_len(nrow(surge_peak)), function(i) list(
+  text = "2026 PA/WI Outbreak",
+  xref = "x", x = format(surge_peak$week_start[i]), xanchor = "right", xshift = -6,
+  yref = "y", y = surge_peak$cases[i], yanchor = "middle",
+  showarrow = FALSE, font = list(size = 11, color = "#4d4d4d")))
 
 p_measles <- ggplot(measles_dat, aes(x = week_start, y = cases)) +
   geom_col(width = 5, fill = "grey30") +
@@ -15,7 +26,7 @@ p_measles <- ggplot(measles_dat, aes(x = week_start, y = cases)) +
   labs(x = NULL, y = "Cases",
        caption = "Source: U.S. Centers for Disease Control and Prevention | Weekly") +
   theme_snapshot()
-plotly_chart(p_measles, links = c(
+plotly_chart(p_measles, annotations = surge_label, links = c(
   "U.S. Centers for Disease Control and Prevention" =
     "https://www.cdc.gov/measles/data-research/index.html"))
 ```
