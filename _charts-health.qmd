@@ -12,21 +12,32 @@ outbreak_labels <- data.frame(
 surge_peak <- measles_dat |>
   filter(week_start >= as.Date("2026-07-01")) |>
   slice_max(cases, n = 1, with_ties = FALSE)
-surge_label <- lapply(seq_len(nrow(surge_peak)), function(i) list(
-  text = "2026 PA/WI Outbreak",
-  xref = "x", x = format(surge_peak$week_start[i]), xanchor = "right", xshift = -6,
-  yref = "y", y = surge_peak$cases[i], yanchor = "middle",
-  showarrow = FALSE, font = list(size = 11, color = "#4d4d4d")))
+# Date PAHO announced the US had lost its measles elimination status.
+STATUS_LOST <- as.Date("2026-11-17")
+left_label <- function(text, x, y) list(
+  text = text,
+  xref = "x", x = format(x), xanchor = "right", xshift = -6,
+  yref = "y", y = y, yanchor = "middle",
+  showarrow = FALSE, font = list(size = 11, color = "#4d4d4d"))
+top_cases <- max(measles_dat$cases, na.rm = TRUE)
+chart_labels <- c(
+  lapply(seq_len(nrow(surge_peak)), function(i) left_label(
+    "2026 PA/WI Outbreak", min(surge_peak$week_start[i], STATUS_LOST),
+    surge_peak$cases[i])),
+  list(left_label("Nov 17, 2026: US loses elimination status",
+                  STATUS_LOST, top_cases * 1.13)))
 
 p_measles <- ggplot(measles_dat, aes(x = week_start, y = cases)) +
   geom_col(width = 5, fill = "grey30") +
   geom_text(data = outbreak_labels,
             aes(x = week_start, y = cases, label = label),
             vjust = -0.5, size = 3, color = "grey30") +
+  geom_vline(xintercept = STATUS_LOST, linetype = "dotted", color = "#6d6d6d") +
+  scale_y_continuous(limits = c(0, top_cases * 1.2)) +
   labs(x = NULL, y = "Cases",
        caption = "Source: U.S. Centers for Disease Control and Prevention | Weekly") +
   theme_snapshot()
-plotly_chart(p_measles, annotations = surge_label, links = c(
+plotly_chart(p_measles, annotations = chart_labels, links = c(
   "U.S. Centers for Disease Control and Prevention" =
     "https://www.cdc.gov/measles/data-research/index.html"))
 ```

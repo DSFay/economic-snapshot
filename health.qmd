@@ -16,7 +16,12 @@ individuals or through importation from countries with ongoing transmission. The
 2025 TX/NM outbreak was centered in a low-vaccination community in West Texas and
 spread to New Mexico, the largest U.S. outbreak in recent years. The South Carolina
 outbreak peaked in January 2026, centered in Spartanburg County and concentrated
-among children who were not fully vaccinated. The CDC recommends two doses
+among children who were not fully vaccinated. The current outbreak, largest in
+Pennsylvania and Wisconsin, is so much bigger that it now sets the scale of the
+chart: the CDC had confirmed 9,210 cases nationwide in 2026 as of December 17,
+compared with 2,289 in all of 2025. On November 17, 2026, the Pan American Health
+Organization announced that the United States had lost its measles elimination
+status, along with Mexico and Bolivia. The CDC recommends two doses
 of the MMR vaccine for full protection; measles is highly contagious, and one
 infected person can spread the virus to 9 to 18 others.
 
