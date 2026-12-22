@@ -4,8 +4,6 @@ title: "Public health indicators"
 
 {{< include _setup.qmd >}}
 
-{{< include _view-toggle.qmd >}}
-
 ::: {.chart-grid .view-stacked}
 {{< include _charts-health.qmd >}}
 :::
@@ -13,8 +11,8 @@ title: "Public health indicators"
 **About measles outbreaks.** Measles was declared eliminated in the United
 States in 2000. Since then, cases have occurred primarily in unvaccinated
 individuals or through importation from countries with ongoing transmission. The
-2025 TX/NM outbreak was centered in a low-vaccination community in West Texas and
-spread to New Mexico, the largest U.S. outbreak of 2025. The South Carolina
+2025 Texas and New Mexico outbreak was centered in a low-vaccination community in
+West Texas and spread to New Mexico, the largest U.S. outbreak of 2025. The South Carolina
 outbreak peaked in January 2026, centered in Spartanburg County and concentrated
 among children who were not fully vaccinated. The current outbreak, largest in
 Pennsylvania and Wisconsin, is so much bigger that it now sets the scale of the
